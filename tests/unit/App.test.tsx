@@ -3,14 +3,17 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { App } from '../../src/app/App';
 
 describe('App shell', () => {
-  it('renders the QD-Vision Lab header and experimental status', () => {
+  it('opens directly to the QRDrop Optical File Transfer UI', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'QD-Vision Lab' })).toBeTruthy();
-    expect(screen.getByText(/v0\.1\.0-proposal/i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'QRDrop' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Optical File Transfer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Send File' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Receive File' })).toBeTruthy();
   });
 
-  it('navigates between lab views', () => {
+  it('toggles Lab Tools and navigates to Generator', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lab Tools' }));
     const generatorButton = screen.getByRole('button', { name: 'Generator' });
     fireEvent.click(generatorButton);
     expect(screen.getByRole('heading', { name: 'Optical Symbol Generator' })).toBeTruthy();

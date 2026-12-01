@@ -11,7 +11,8 @@ import { ExperimentsPage } from '../pages/ExperimentsPage';
 import { StagePlaceholderPage } from '../pages/StagePlaceholderPage';
 
 export function App() {
-  const [activeRouteId, setActiveRouteId] = useState<LabRouteId>('dashboard');
+  const [showLabTools, setShowLabTools] = useState(false);
+  const [activeRouteId, setActiveRouteId] = useState<LabRouteId>('transfer');
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
@@ -28,12 +29,23 @@ export function App() {
     };
   }, []);
 
+  function handleToggleLabTools() {
+    setShowLabTools((prev) => {
+      const next = !prev;
+      if (!next) {
+        setActiveRouteId('transfer');
+      }
+      return next;
+    });
+  }
+
   function renderPage() {
+    if (!showLabTools || activeRoute.id === 'transfer') {
+      return <TransferPage />;
+    }
     switch (activeRoute.id) {
       case 'dashboard':
         return <DashboardPage />;
-      case 'transfer':
-        return <TransferPage />;
       case 'generator':
         return <GeneratorPage />;
       case 'decoder':
@@ -55,32 +67,44 @@ export function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="brand">
-          <h1 className="brand-title">QD-Vision Lab</h1>
-          <span className="badge badge-experimental">v0.1.0-proposal · Experimental</span>
+          <h1 className="brand-title">QRDrop</h1>
           <span
             className={isOnline ? 'badge badge-baseline' : 'badge badge-experimental'}
             role="status"
           >
-            {isOnline ? 'Online' : 'Offline Mode'}
+            {isOnline ? 'Ready · Local-Only' : 'Offline Mode'}
           </span>
         </div>
 
-        <nav aria-label="Primary">
-          <ul className="nav-list">
-            {LAB_ROUTES.map((route) => (
-              <li key={route.id}>
-                <button
-                  type="button"
-                  className="nav-button"
-                  aria-current={route.id === activeRouteId ? 'page' : undefined}
-                  onClick={() => setActiveRouteId(route.id)}
-                >
-                  {route.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="actions-row">
+          {showLabTools && (
+            <nav aria-label="Primary">
+              <ul className="nav-list">
+                {LAB_ROUTES.map((route) => (
+                  <li key={route.id}>
+                    <button
+                      type="button"
+                      className="nav-button"
+                      aria-current={route.id === activeRouteId ? 'page' : undefined}
+                      onClick={() => setActiveRouteId(route.id)}
+                    >
+                      {route.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <button
+            type="button"
+            className="btn-secondary"
+            aria-pressed={showLabTools}
+            onClick={handleToggleLabTools}
+          >
+            {showLabTools ? 'Back to Transfer' : 'Lab Tools'}
+          </button>
+        </div>
       </header>
 
       <main className="app-main" id="main-content">
@@ -88,8 +112,8 @@ export function App() {
       </main>
 
       <footer className="app-footer">
-        QD-Vision is an experimental optical format (not ISO/IEC 18004 standard QR). Local-only
-        processing.
+        Direct screen-to-camera file transfer · No servers · SHA-256 verified ·{' '}
+        {showLabTools ? 'Lab Mode Active' : 'QD-Vision Experimental Engine'}
       </footer>
     </div>
   );
